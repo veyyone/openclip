@@ -32,7 +32,9 @@ jobs:
             python3-tk \
             python3-pil \
             python3-cryptography \
-            python3-keyring
+            python3-keyring \
+            dpkg-dev \
+            apt-utils
 
       - name: Run unit tests
         run: |
@@ -78,3 +80,38 @@ jobs:
               --title "OpenClip ${TAG}" \
               --generate-notes
           fi
+
+      - name: Publish signed APT repository to GitHub Pages
+        if: ${{ secrets.GPG_PRIVATE_KEY != '' }}
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          DEB="build/openclip_${{ steps.meta.outputs.version }}_all.deb"
+          rm -rf apt-repo
+
+          if git ls-remote --exit-code --heads "$REPO_URL" gh-pages >/dev/null 2>&1; then
+            git clone --branch gh-pages --depth 1 "$REPO_URL" apt-repo
+          else
+            git init apt-repo
+            git -C apt-repo checkout -b gh-pages
+            git -C apt-repo remote add origin "$REPO_URL"
+          fi
+
+          ./scripts/build_apt_repo.sh "$DEB" apt-repo
+
+          git -C apt-repo config user.name "github-actions[bot]"
+          git -C apt-repo config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C apt-repo add -A
+          if ! git -C apt-repo diff --cached --quiet; then
+            git -C apt-repo commit -m "apt: publish OpenClip ${{ steps.meta.outputs.tag }}"
+            git -C apt-repo push origin gh-pages
+          else
+            echo "APT repository already up to date."
+          fi
+
+      - name: Warn if GPG secret is not configured
+        if: ${{ secrets.GPG_PRIVATE_KEY == '' }}
+        run: |
+          echo "::warning::GPG_PRIVATE_KEY secret is not set; skipped publishing APT repository to gh-pages."
