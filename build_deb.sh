@@ -4,7 +4,8 @@
 set -euo pipefail
 
 PACKAGE="openclip"
-VERSION="1.0.0"
+RAW_VERSION="${1:-${VERSION:-$(cat VERSION 2>/dev/null || echo 1.0.0)}}"
+VERSION="${RAW_VERSION#v}"
 ARCH="all"
 BUILD_DIR="$(pwd)/build/${PACKAGE}_${VERSION}_${ARCH}"
 
@@ -114,7 +115,7 @@ Depends: python3 (>= 3.10),
  wl-clipboard,
  xdotool,
  wtype
-Maintainer: OpenClip Contributors <openclip@example.com>
+Maintainer: veyyone <veyyonemuruganantham@gmail.com>
 Homepage: https://github.com/veyyone/openclip
 Description: Secure Windows-style clipboard manager for Ubuntu
  OpenClip records clipboard history (text and screenshots) locally and lets you
@@ -272,10 +273,10 @@ chmod 755 "${BUILD_DIR}/DEBIAN/prerm"
 cat > "${BUILD_DIR}/DEBIAN/copyright" << 'COPYRIGHT'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: openclip
-Source: https://github.com/example/openclip
+Source: https://github.com/veyyone/openclip
 
 Files: *
-Copyright: 2024 OpenClip Contributors
+Copyright: 2024-2026 veyyone / OpenClip Contributors
 License: MIT
 COPYRIGHT
 

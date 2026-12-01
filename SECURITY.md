@@ -78,6 +78,6 @@ OpenClip contains **zero network calls**. It does not phone home, check for upda
 ## Reporting a vulnerability
 
 Please open a **private** GitHub Security Advisory at:  
-`https://github.com/example/openclip/security/advisories/new`
+`https://github.com/veyyone/openclip/security/advisories/new`
 
 Do **not** open a public issue for security vulnerabilities.
