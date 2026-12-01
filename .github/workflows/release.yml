@@ -82,12 +82,16 @@ jobs:
           fi
 
       - name: Publish signed APT repository to GitHub Pages
-        if: ${{ secrets.GPG_PRIVATE_KEY != '' }}
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
           REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "::warning::GPG_PRIVATE_KEY secret is not set; skipped publishing APT repository to gh-pages."
+            exit 0
+          fi
+
           DEB="build/openclip_${{ steps.meta.outputs.version }}_all.deb"
           rm -rf apt-repo
 
@@ -110,8 +114,3 @@ jobs:
           else
             echo "APT repository already up to date."
           fi
-
-      - name: Warn if GPG secret is not configured
-        if: ${{ secrets.GPG_PRIVATE_KEY == '' }}
-        run: |
-          echo "::warning::GPG_PRIVATE_KEY secret is not set; skipped publishing APT repository to gh-pages."
