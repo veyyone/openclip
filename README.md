@@ -24,7 +24,15 @@ OpenClip records every piece of text and every screenshot you copy, stores them 
 
 ## 📦 Installation
 
-### From the `.deb` package (recommended — zero manual setup)
+### Via APT Repository (recommended — automatic updates)
+
+```bash
+curl -fsSL https://veyyone.github.io/openclip/KEY.gpg | sudo gpg --dearmor -o /usr/share/keyrings/openclip.gpg
+echo "deb [signed-by=/usr/share/keyrings/openclip.gpg] https://veyyone.github.io/openclip ./" | sudo tee /etc/apt/sources.list.d/openclip.list
+sudo apt update && sudo apt install openclip
+```
+
+### From the `.deb` package (zero manual setup)
 
 ```bash
 # Download the latest release

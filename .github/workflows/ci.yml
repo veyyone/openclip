@@ -42,6 +42,7 @@ jobs:
         run: |
           bash -n build_deb.sh
           bash -n install.sh
+          bash -n scripts/build_apt_repo.sh
 
       - name: Build .deb package
         run: |
