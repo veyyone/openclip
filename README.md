@@ -13,7 +13,7 @@ OpenClip records every piece of text and every screenshot you copy, stores them 
 | **Windows-style popup** | Press `Super + V` to open the clipboard history panel |
 | **Text + Image history** | Captures `text/plain` and `image/png` from the clipboard |
 | **Single-click auto-paste** | Selects an item, copies it, closes the popup, and fires `Ctrl + V` |
-| **AES encryption at rest** | All entries encrypted with Fernet (AES-128-CBC + HMAC-SHA256) |
+| **AES encryption at rest** | Clipboard text history encrypted with Fernet (AES-128-CBC + HMAC-SHA256) |
 | **GNOME Keyring integration** | Encryption key stored in the system keyring (never on disk in plaintext) |
 | **Password-manager safe** | Skips KeePassXC and KDE Wallet clipboard entries |
 | **Wayland & X11** | Works with both display servers |
@@ -76,13 +76,14 @@ python3 src/ui.py
 ```
 ~/.local/share/openclip/
 ├── history.enc          ← Fernet-encrypted JSON clipboard history
-├── img_*.png.enc        ← Fernet-encrypted PNG images
+├── img_*.png            ← Clipboard PNG screenshots (chmod 600)
 └── daemon.log           ← Background daemon log
 
 /usr/lib/openclip/
-├── daemon.py            ← Background clipboard monitor
+├── daemon.py            ← Background clipboard monitor & IPC server
 ├── ui.py                ← Tkinter popup UI
-└── security.py          ← Encryption & key management
+├── x11_helper.py        ← Native X11/Wayland focus & auto-paste helper
+└── security.py          ← Encryption, permissions & key management
 ```
 
 ### Display-server detection

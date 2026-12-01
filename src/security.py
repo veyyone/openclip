@@ -131,27 +131,31 @@ class SecurityManager:
         """Decrypt ciphertext bytes back to raw bytes."""
         return self._fernet.decrypt(ciphertext)
 
-    # --- image files ---
+    # --- image files (unencrypted PNG with strict 600 permissions) ---
 
     def save_image(self, image_data: bytes, filename: str) -> Path:
         """
-        Encrypt *image_data* (PNG bytes) and write to DATA_DIR/<filename>.enc.
-        Returns the path of the encrypted file.
+        Save *image_data* (PNG bytes) directly to DATA_DIR/<filename>.png
+        with owner-only (chmod 600) permissions.
         """
-        enc_path = DATA_DIR / f"{filename}.enc"
-        secure_write(enc_path, self.encrypt_bytes(image_data))
-        return enc_path
+        stem = filename[:-4] if filename.endswith(".png") else filename
+        img_path = DATA_DIR / f"{stem}.png"
+        secure_write(img_path, image_data)
+        return img_path
 
-    def load_image(self, enc_path: Path) -> bytes:
-        """Decrypt and return raw image bytes from an .enc file."""
-        return self.decrypt_bytes(enc_path.read_bytes())
+    def load_image(self, image_path: Path) -> bytes:
+        """Load raw image bytes from a PNG file (or decrypt legacy .enc files)."""
+        raw = image_path.read_bytes()
+        if image_path.suffix == ".enc":
+            return self.decrypt_bytes(raw)
+        return raw
 
-    def delete_image(self, enc_path: Path) -> None:
-        """Remove an encrypted image file if it exists."""
+    def delete_image(self, image_path: Path) -> None:
+        """Remove an image file if it exists."""
         try:
-            enc_path.unlink(missing_ok=True)
+            image_path.unlink(missing_ok=True)
         except Exception as exc:
-            log.warning("Could not delete image %s: %s", enc_path, exc)
+            log.warning("Could not delete image %s: %s", image_path, exc)
 
 
 # ---------------------------------------------------------------------------

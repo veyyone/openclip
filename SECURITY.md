@@ -21,7 +21,8 @@ It does **not** protect against:
 |---|---|
 | Algorithm | Fernet = AES-128-CBC + HMAC-SHA256 |
 | Library | `cryptography` (Python) |
-| Encrypted files | `~/.local/share/openclip/history.enc`, `*.png.enc` |
+| Encrypted files | `~/.local/share/openclip/history.enc` |
+| Protected files | `~/.local/share/openclip/img_*.png` (`chmod 600` owner-only) |
 | Key length | 256 bits (Fernet URL-safe base64 encoded) |
 
 Fernet guarantees **authenticated encryption**: an attacker who modifies a ciphertext file on disk will get a `cryptography.fernet.InvalidToken` exception, not corrupt plaintext.
@@ -44,7 +45,7 @@ A new key is generated automatically on first run with `Fernet.generate_key()`.
 |---|---|---|
 | `~/.local/share/openclip/` | `700` | Only owner can list/enter |
 | `history.enc` | `600` | Owner read/write only |
-| `*.png.enc` | `600` | Owner read/write only |
+| `*.png` | `600` | Owner read/write only |
 | `.key` (fallback) | `600` | Owner read/write only |
 
 ---
@@ -63,7 +64,7 @@ OpenClip inspects the MIME types advertised by the clipboard **before** reading 
 ## History limits
 
 - Maximum **50 entries** are retained.
-- Older entries are dropped; their encrypted image files are deleted from disk.
+- Older entries are dropped; their saved image files are deleted from disk.
 - Deduplication prevents the same content being stored twice.
 
 ---

@@ -174,15 +174,22 @@ class ClipboardDaemon:
     # Clipboard Polling & Processing
     # ------------------------------------------------------------------
 
-    def _calculate_current_hash(self) -> str | None:
-        """Fingerprint current clipboard state."""
-        mime_types = get_clipboard_mime_types()
+    def _calculate_current_hash(self, mime_types: list[str] | None = None) -> str | None:
+        """Fingerprint current clipboard state (text or image)."""
+        if mime_types is None:
+            mime_types = get_clipboard_mime_types()
         if not mime_types:
             return None
+
+        if any(m in ("image/png", "image/jpeg", "image/bmp") for m in mime_types):
+            img_bytes = get_clipboard_image()
+            if img_bytes:
+                return "img:" + hashlib.sha256(img_bytes).hexdigest()
+
         raw = get_clipboard_text() or b""
         if isinstance(raw, str):
             raw = raw.encode("utf-8", errors="replace")
-        return hashlib.sha256(raw[:4096]).hexdigest()
+        return "txt:" + hashlib.sha256(raw[:4096]).hexdigest()
 
     def _make_text_entry(self, text: str) -> dict:
         return {
@@ -192,19 +199,30 @@ class ClipboardDaemon:
         }
 
     def _make_image_entry(self, png_bytes: bytes, filename: str) -> dict:
-        enc_path = self.sec.save_image(png_bytes, filename)
+        img_path = self.sec.save_image(png_bytes, filename)
+        img_hash = hashlib.sha256(png_bytes).hexdigest()
         return {
             "type": "image",
-            "enc_path": str(enc_path),
+            "image_path": str(img_path),
+            "image_hash": img_hash,
             "timestamp": time.time(),
         }
+
+    def _entry_dedup_key(self, entry: dict) -> tuple[str, str | None]:
+        if entry.get("type") == "text":
+            return ("text", entry.get("preview"))
+        return (
+            "image",
+            entry.get("image_hash") or entry.get("image_path") or entry.get("enc_path"),
+        )
 
     def _add_entry(self, entry: dict) -> None:
         """Prepend new entry and maintain MAX_HISTORY limit."""
         with self._lock:
-            key = "preview" if entry["type"] == "text" else "enc_path"
-            # Deduplicate
-            self.history = [h for h in self.history if h.get(key) != entry.get(key)]
+            dedup_key = self._entry_dedup_key(entry)
+            self.history = [
+                h for h in self.history if self._entry_dedup_key(h) != dedup_key
+            ]
             self.history.insert(0, entry)
             self.history = self.history[:MAX_HISTORY]
 
@@ -219,16 +237,17 @@ class ClipboardDaemon:
                 log.debug("Live update card error: %s", exc)
 
     def _prune_orphaned_images(self) -> None:
-        referenced = {
-            h["enc_path"]
-            for h in self.history
-            if h.get("type") == "image" and "enc_path" in h
-        }
-        for f in DATA_DIR.glob("*.enc"):
-            if f.name == "history.enc":
-                continue
-            if str(f) not in referenced:
-                f.unlink(missing_ok=True)
+        referenced: set[str] = set()
+        for h in self.history:
+            if h.get("type") == "image":
+                path = h.get("image_path") or h.get("enc_path")
+                if path:
+                    referenced.add(path)
+
+        for pattern in ("*.png", "img_*.enc"):
+            for f in DATA_DIR.glob(pattern):
+                if str(f) not in referenced:
+                    f.unlink(missing_ok=True)
 
     def poll_clipboard(self) -> None:
         """Poll clipboard once and record new item if changed."""
@@ -240,7 +259,7 @@ class ClipboardDaemon:
         if is_password_manager_content(mime_types):
             return
 
-        new_hash = self._calculate_current_hash()
+        new_hash = self._calculate_current_hash(mime_types)
         if new_hash == self._last_hash:
             return
         self._last_hash = new_hash
@@ -249,7 +268,8 @@ class ClipboardDaemon:
         if any(m in ("image/png", "image/jpeg", "image/bmp") for m in mime_types):
             png_bytes = get_clipboard_image()
             if png_bytes:
-                filename = f"img_{int(time.time() * 1000)}"
+                img_hash = hashlib.sha256(png_bytes).hexdigest()[:16]
+                filename = f"img_{img_hash}"
                 entry = self._make_image_entry(png_bytes, filename)
                 self._add_entry(entry)
                 log.info("Captured image (%d bytes).", len(png_bytes))

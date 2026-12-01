@@ -28,7 +28,7 @@ from security import DATA_DIR, SecurityManager, ensure_data_dir, load_history
 import x11_helper
 
 try:
-    from PIL import Image, ImageTk
+    from PIL import Image
     PIL_AVAILABLE = True
 except ImportError:
     PIL_AVAILABLE = False
@@ -78,7 +78,7 @@ class OpenClipPopup:
         # State
         self.is_visible = False
         self.target_window_id: int | None = None
-        self._image_cache: dict[str, ImageTk.PhotoImage] = {}
+        self._image_cache: dict[str, tk.PhotoImage] = {}
         self._card_widgets: list[tk.Widget] = []
 
         self._build_scaffold()
@@ -358,19 +358,25 @@ class OpenClipPopup:
         time_lbl.pack(side=tk.RIGHT)
 
         # Interactions & Bindings
-        all_card_widgets = [card, content_frame, footer, type_badge, time_lbl] + list(content_frame.winfo_children())
+        content_children = list(content_frame.winfo_children())
+        all_card_widgets = [card, content_frame, footer, type_badge, time_lbl] + content_children
+
+        def _set_hover_bg(bg: str):
+            card.configure(bg=bg)
+            content_frame.configure(bg=bg)
+            footer.configure(bg=bg)
+            time_lbl.configure(bg=bg)
+            for child in content_children:
+                try:
+                    child.configure(bg=bg)
+                except tk.TclError:
+                    pass
 
         def _on_hover(_e):
-            card.configure(bg=THEME["card_hover"])
-            content_frame.configure(bg=THEME["card_hover"])
-            footer.configure(bg=THEME["card_hover"])
-            time_lbl.configure(bg=THEME["card_hover"])
+            _set_hover_bg(THEME["card_hover"])
 
         def _on_leave(_e):
-            card.configure(bg=THEME["card_bg"])
-            content_frame.configure(bg=THEME["card_bg"])
-            footer.configure(bg=THEME["card_bg"])
-            time_lbl.configure(bg=THEME["card_bg"])
+            _set_hover_bg(THEME["card_bg"])
 
         def _on_click(_e, ent=entry):
             self._handle_item_click(ent)
@@ -403,18 +409,36 @@ class OpenClipPopup:
         )
         lbl.pack(fill=tk.X, anchor="w", pady=(0, 4))
 
+    def _get_entry_image_path(self, entry: dict) -> Path:
+        raw_path = entry.get("image_path") or entry.get("enc_path") or ""
+        return Path(raw_path) if raw_path else Path()
+
+    def _build_tk_thumbnail(self, raw_bytes: bytes) -> tk.PhotoImage:
+        """Create a resized tk.PhotoImage without requiring PIL.ImageTk."""
+        if PIL_AVAILABLE:
+            pil_img = Image.open(io.BytesIO(raw_bytes))
+            pil_img.thumbnail((THUMB_MAX_W, THUMB_MAX_H), Image.LANCZOS)
+            buf = io.BytesIO()
+            pil_img.save(buf, format="PNG")
+            return tk.PhotoImage(data=buf.getvalue())
+
+        tk_img = tk.PhotoImage(data=raw_bytes)
+        w, h = tk_img.width(), tk_img.height()
+        scale = max((w + THUMB_MAX_W - 1) // THUMB_MAX_W, (h + THUMB_MAX_H - 1) // THUMB_MAX_H, 1)
+        if scale > 1:
+            tk_img = tk_img.subsample(scale, scale)
+        return tk_img
+
     def _render_image_content(self, parent: tk.Frame, entry: dict):
-        enc_path = Path(entry.get("enc_path", ""))
+        img_path = self._get_entry_image_path(entry)
         rendered = False
 
-        if PIL_AVAILABLE and enc_path.exists():
+        if img_path != Path() and img_path.is_file():
             try:
-                raw_bytes = self.sec.load_image(enc_path)
-                cache_key = str(enc_path)
+                cache_key = str(img_path)
                 if cache_key not in self._image_cache:
-                    pil_img = Image.open(io.BytesIO(raw_bytes))
-                    pil_img.thumbnail((THUMB_MAX_W, THUMB_MAX_H), Image.LANCZOS)
-                    self._image_cache[cache_key] = ImageTk.PhotoImage(pil_img)
+                    raw_bytes = self.sec.load_image(img_path)
+                    self._image_cache[cache_key] = self._build_tk_thumbnail(raw_bytes)
 
                 img_label = tk.Label(
                     parent,
@@ -429,9 +453,9 @@ class OpenClipPopup:
         if not rendered:
             lbl = tk.Label(
                 parent,
-                text="[Encrypted Screenshot]",
+                text="[Screenshot unavailable]",
                 bg=THEME["card_bg"],
-                fg=THEME["accent"],
+                fg=THEME["fg_dim"],
                 font=(THEME["font_family"], 10, "italic"),
             )
             lbl.pack(anchor="w", pady=(0, 4))
@@ -461,10 +485,10 @@ class OpenClipPopup:
 
         # 1. Put onto system clipboard
         if entry.get("type") == "image":
-            enc_path = Path(entry.get("enc_path", ""))
-            if enc_path.exists():
+            img_path = self._get_entry_image_path(entry)
+            if img_path != Path() and img_path.is_file():
                 try:
-                    raw = self.sec.load_image(enc_path)
+                    raw = self.sec.load_image(img_path)
                     x11_helper.copy_to_system_clipboard(image_bytes=raw)
                 except Exception as exc:
                     log.error("Could not load image: %s", exc)
