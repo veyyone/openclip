@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - release
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+      - release
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            python3-tk \
+            python3-pil \
+            python3-cryptography \
+            python3-keyring
+
+      - name: Verify Python syntax
+        run: |
+          python3 -m py_compile src/*.py tests/*.py
+
+      - name: Run unit tests
+        run: |
+          python3 -m unittest discover -s tests -v
+
+      - name: Verify shell script syntax
+        run: |
+          bash -n build_deb.sh
+          bash -n install.sh
+
+      - name: Build .deb package
+        run: |
+          ./build_deb.sh
+
+      - name: Validate generated .deb and maintainer scripts
+        run: |
+          VERSION="$(cat VERSION | tr -d '[:space:]')"
+          sh -n "build/openclip_${VERSION}_all/DEBIAN/postinst"
+          sh -n "build/openclip_${VERSION}_all/DEBIAN/prerm"
+          dpkg-deb -I "build/openclip_${VERSION}_all.deb"
+          dpkg-deb -c "build/openclip_${VERSION}_all.deb"
+
+      - name: Upload test .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openclip-deb
+          path: build/*.deb
