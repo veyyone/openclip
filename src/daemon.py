@@ -41,16 +41,24 @@ import x11_helper
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
-ensure_data_dir()
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [openclip-daemon] %(levelname)s %(message)s",
-    handlers=[
-        logging.StreamHandler(sys.stdout),
-        logging.FileHandler(DATA_DIR / "daemon.log", delay=True),
-    ],
+    handlers=[logging.StreamHandler(sys.stdout)],
 )
 log = logging.getLogger(__name__)
+
+
+def _enable_file_logging() -> None:
+    """Attach daemon.log FileHandler inside DATA_DIR (idempotent)."""
+    ensure_data_dir()
+    log_path = str(DATA_DIR / "daemon.log")
+    root_logger = logging.getLogger()
+    if any(isinstance(h, logging.FileHandler) and h.baseFilename == log_path for h in root_logger.handlers):
+        return
+    handler = logging.FileHandler(log_path, delay=True)
+    handler.setFormatter(logging.Formatter("%(asctime)s [openclip-daemon] %(levelname)s %(message)s"))
+    root_logger.addHandler(handler)
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -116,7 +124,7 @@ def get_clipboard_image() -> bytes | None:
 
 class ClipboardDaemon:
     def __init__(self):
-        ensure_data_dir()
+        _enable_file_logging()
         self.sec = SecurityManager()
         self.history: list[dict] = load_history(self.sec)
         self._last_hash: str | None = None
