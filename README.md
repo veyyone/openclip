@@ -2,7 +2,7 @@
 
 **A secure, open-source, Windows-style (`Super + V`) clipboard manager for Ubuntu Linux.**
 
-OpenClip records every piece of text and every screenshot you copy, stores them encrypted on disk, and lets you pick any past entry from a slick dark popup — with one click to auto-paste.
+OpenClip records every piece of text and every screenshot you copy (storing text history AES-encrypted on disk and screenshots as owner-only PNGs), and lets you pick any past entry from a fast dark popup — with single-click auto-paste.
 
 ---
 
@@ -10,21 +10,23 @@ OpenClip records every piece of text and every screenshot you copy, stores them 
 
 | Feature | Detail |
 |---|---|
-| **Windows-style popup** | Press `Super + V` to open the clipboard history panel |
-| **Text + Image history** | Captures `text/plain` and `image/png` from the clipboard |
-| **Single-click auto-paste** | Selects an item, copies it, closes the popup, and fires `Ctrl + V` |
-| **AES encryption at rest** | Clipboard text history encrypted with Fernet (AES-128-CBC + HMAC-SHA256) |
+| **Windows-style popup** | Press `Super + V` to toggle the clipboard history panel instantly |
+| **Text + Screenshot history** | Captures `text/plain` and `image/png` with live thumbnail previews |
+| **Single-click auto-paste** | Copies the selected item, closes the popup, and pastes into your active window (`Ctrl + V`) |
+| **AES encryption at rest** | Text clipboard history encrypted with Fernet (AES-128-CBC + HMAC-SHA256) |
 | **GNOME Keyring integration** | Encryption key stored in the system keyring (never on disk in plaintext) |
 | **Password-manager safe** | Skips KeePassXC and KDE Wallet clipboard entries |
-| **Wayland & X11** | Works with both display servers |
+| **Wayland & X11** | Works on both display servers |
 | **100% offline** | Zero telemetry, zero network calls |
-| **Easy install** | Single `.deb` package |
+| **APT & `.deb` ready** | Install via `apt` for automatic updates or download the `.deb` directly |
 
 ---
 
-## 📦 Installation
+## 📦 How to Download & Install (For Users)
 
-### Via APT Repository (recommended — automatic updates)
+### Option 1: Install via `apt` (Recommended — Automatic Updates)
+
+Run these **3 commands** once in your terminal to add the signed OpenClip APT repository and install OpenClip:
 
 ```bash
 curl -fsSL https://veyyone.github.io/openclip/KEY.gpg | sudo gpg --dearmor -o /usr/share/keyrings/openclip.gpg
@@ -32,19 +34,38 @@ echo "deb [signed-by=/usr/share/keyrings/openclip.gpg] https://veyyone.github.io
 sudo apt update && sudo apt install openclip
 ```
 
-### From the `.deb` package (zero manual setup)
+- **Start using immediately:** The installer registers **`Super + V`** and starts OpenClip in the background right away (and auto-starts on every login).
+- **Update to future versions:**
+  ```bash
+  sudo apt update && sudo apt upgrade
+  ```
+- **Uninstall:**
+  ```bash
+  sudo apt remove openclip
+  ```
 
-```bash
-# Download the latest release
-wget https://github.com/veyyone/openclip/releases/latest/download/openclip_1.0.0_all.deb
+---
 
-# Install (automatically installs dependencies, binds Super+V, and starts OpenClip)
-sudo apt install ./openclip_1.0.0_all.deb
-```
+### Option 2: Download & Install the `.deb` File Manually
 
-Once installed, OpenClip **starts running immediately** in the background and also auto-starts on every login. Just press **`Super + V`** anytime!
+1. Download the latest `.deb` from the **[Releases page](https://github.com/veyyone/openclip/releases/latest)** or via terminal:
+   ```bash
+   cd ~/Downloads
+   wget https://github.com/veyyone/openclip/releases/latest/download/openclip_1.0.0_all.deb
+   ```
+2. *(Optional)* Verify the SHA-256 checksum:
+   ```bash
+   wget https://github.com/veyyone/openclip/releases/latest/download/SHA256SUMS.txt
+   sha256sum -c SHA256SUMS.txt
+   ```
+3. Install it (make sure you run `apt install` inside the folder where the `.deb` was downloaded):
+   ```bash
+   sudo apt install ./openclip_1.0.0_all.deb
+   ```
 
-### From source
+---
+
+### Option 3: Install From Source (Developers)
 
 ```bash
 git clone https://github.com/veyyone/openclip.git
@@ -52,7 +73,7 @@ cd openclip
 ./install.sh
 ```
 
-`install.sh` installs required dependencies, sets up login autostart, registers `Super + V`, and starts the daemon right away.
+`install.sh` installs required dependencies, configures login autostart, binds `Super + V`, and starts the background daemon immediately.
 
 ---
 
@@ -60,9 +81,12 @@ cd openclip
 
 | Action | How |
 |---|---|
-| Open clipboard history | Press `Super + V` |
-| Paste an item | Click it |
+| Open / close clipboard history | Press `Super + V` |
+| Auto-paste an item at cursor | Click it |
+| Scroll through history | Mouse wheel or touchpad |
 | Close without pasting | Press `Escape` or click outside |
+
+> **Tip:** If you are on a fresh desktop session and `Super + V` doesn't open immediately after your first install, log out and log back in once so GNOME picks up the shortcut and autostart entry.
 
 ---
 
@@ -86,7 +110,7 @@ cd openclip
 | Environment variable | Tool used |
 |---|---|
 | `WAYLAND_DISPLAY` set | `wl-paste` / `wl-copy` / `wtype` |
-| (X11 fallback) | `xclip` / `xdotool` |
+| (X11 fallback) | `xclip` / native `libX11` & `libXtst` |
 
 ---
 
@@ -95,7 +119,7 @@ cd openclip
 See [SECURITY.md](SECURITY.md) for the full security model.
 
 **TL;DR:**
-- Data encrypted with **Fernet** (AES-128-CBC + HMAC-SHA256)
+- Text history encrypted with **Fernet** (AES-128-CBC + HMAC-SHA256)
 - Key stored in **GNOME Keyring** (falls back to a `chmod 600` key file)
 - Data directory: `~/.local/share/openclip/` with `700` permissions, files `600`
 - Password-manager content (`x-kde-passwordManagerHint`, `application/x-keepassxc-secret`) is **never recorded**
@@ -124,4 +148,4 @@ Requires `dpkg-deb` (available on any Debian/Ubuntu system).
 
 ## 📜 License
 
-[MIT](LICENSE) © 2024 OpenClip Contributors
+[MIT](LICENSE) © 2024-2026 veyyone / OpenClip Contributors
