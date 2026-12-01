@@ -1,0 +1,24 @@
+Architectures: all
+Codename: stable
+Components: main
+Date: Tue, 01 Dec 2026 18:19:50 +0000
+Description: OpenClip APT Repository for Ubuntu and Debian
+Label: OpenClip APT Repository
+Origin: OpenClip
+Suite: stable
+MD5Sum:
+ 95429c7802ea76f85d40d676ea0d37c6             1061 Packages
+ ab0ca20810d3670a798912ae31bc338c              705 Packages.gz
+ 87d0fe34ded2d714e693787b3c178ee6              212 Release
+SHA1:
+ 5227bf3a01fc2aa12ff59e4695a2f3a78d489806             1061 Packages
+ a1f1a57e0d604286a619bbfed0d36120b18cc3d1              705 Packages.gz
+ 7ac95401f0dc9deba2327343882f3a1191c42df5              212 Release
+SHA256:
+ 239851ad8a11d28dad42ba2827e6b1e732451d71faafa2ffa3ba6fb9865fac63             1061 Packages
+ b998591517370bf55759d5eef8b071f668ca29c283d4afe324c2a9740756249b              705 Packages.gz
+ 001e4d222c4a39dbf23cf624ab855e75d644f435c5a25867a57fbb8dc170fda4              212 Release
+SHA512:
+ 86884092f8732b704e9ad89172e9409faf9f4f3a263dc3555bbc473629949de39649433fdc0babc2914bdfce770df5e7bb9f176d667a23c8a178aefdeb95ad5c             1061 Packages
+ e70c344078b21e5fc9081cf0201c3afdcdae97ec968c4705a83623b8eb97837a2287b6f3ac25d973c19643ed3772669e3b34b6ad7164cf3d488d8f89312447a0              705 Packages.gz
+ a16df45b0cfbc82abf445d1305de29f20e28840eadf5317f337569c1a524579800ffce16d3bdbf472ffc421bc22b80e6747649314619b8418736f64298741c5f              212 Release

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OpenClip APT Repository</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; background: #181825; color: #cdd6f4; }
+    h1 { color: #89b4fa; }
+    pre { background: #11111b; padding: 1rem; border-radius: 8px; overflow-x: auto; border: 1px solid #313244; }
+    a { color: #89b4fa; }
+  </style>
+</head>
+<body>
+  <h1>OpenClip APT Repository</h1>
+  <p>Install <strong>OpenClip</strong> on Ubuntu / Debian with automatic <code>apt</code> updates:</p>
+  <pre><code>curl -fsSL https://veyyone.github.io/openclip/KEY.gpg | sudo gpg --dearmor -o /usr/share/keyrings/openclip.gpg
+echo "deb [signed-by=/usr/share/keyrings/openclip.gpg] https://veyyone.github.io/openclip ./" | sudo tee /etc/apt/sources.list.d/openclip.list
+sudo apt update &amp;&amp; sudo apt install openclip</code></pre>
+  <p>Source &amp; releases: <a href="https://github.com/veyyone/openclip">github.com/veyyone/openclip</a></p>
+</body>
+</html>
