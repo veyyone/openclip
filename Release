@@ -1,24 +1,24 @@
 Architectures: all
 Codename: stable
 Components: main
-Date: Tue, 01 Dec 2026 18:19:50 +0000
+Date: Tue, 01 Dec 2026 18:34:17 +0000
 Description: OpenClip APT Repository for Ubuntu and Debian
 Label: OpenClip APT Repository
 Origin: OpenClip
 Suite: stable
 MD5Sum:
- 95429c7802ea76f85d40d676ea0d37c6             1061 Packages
- ab0ca20810d3670a798912ae31bc338c              705 Packages.gz
- 87d0fe34ded2d714e693787b3c178ee6              212 Release
+ 559e660970b75560e6d5393832f915e3             1061 Packages
+ e07a06458ef5678f5d4c036f9290795f              703 Packages.gz
+ 23dbf7ba645faaef7594919dfaf01e39              212 Release
 SHA1:
- 5227bf3a01fc2aa12ff59e4695a2f3a78d489806             1061 Packages
- a1f1a57e0d604286a619bbfed0d36120b18cc3d1              705 Packages.gz
- 7ac95401f0dc9deba2327343882f3a1191c42df5              212 Release
+ 3eaa096f79b43ce35253bbc384bf21f0202a05ab             1061 Packages
+ 168e138acab616cf75398389ce3886681c62a9af              703 Packages.gz
+ c35fe5b852559120d68a7a2b5c11cc146058cb80              212 Release
 SHA256:
- 239851ad8a11d28dad42ba2827e6b1e732451d71faafa2ffa3ba6fb9865fac63             1061 Packages
- b998591517370bf55759d5eef8b071f668ca29c283d4afe324c2a9740756249b              705 Packages.gz
- 001e4d222c4a39dbf23cf624ab855e75d644f435c5a25867a57fbb8dc170fda4              212 Release
+ a975328b2f9058ddbb1c1a23ecece14bb7fb9bc114744dce8634528da2caa52b             1061 Packages
+ 3490c280cefc1856e0fe0d683788717c85dff31da2f6ecc8b255ab658948cded              703 Packages.gz
+ 4e14b91615fe06f9f4b96696834fd204eb44fed1d15ded224153a9137adaa935              212 Release
 SHA512:
- 86884092f8732b704e9ad89172e9409faf9f4f3a263dc3555bbc473629949de39649433fdc0babc2914bdfce770df5e7bb9f176d667a23c8a178aefdeb95ad5c             1061 Packages
- e70c344078b21e5fc9081cf0201c3afdcdae97ec968c4705a83623b8eb97837a2287b6f3ac25d973c19643ed3772669e3b34b6ad7164cf3d488d8f89312447a0              705 Packages.gz
- a16df45b0cfbc82abf445d1305de29f20e28840eadf5317f337569c1a524579800ffce16d3bdbf472ffc421bc22b80e6747649314619b8418736f64298741c5f              212 Release
+ c098121395002d13ff5d71bbad621b495fd3ee679c6904d7e250f590f570a63aaa2ecce46361f92b4c9ab0f2e6d3a400af3c5b7656fd9d2435143410f56a7151             1061 Packages
+ 8a4a8d0c43a8c76e039b9e607f6f8ed592b88b5b0554411a9e5216dbbd72dbfd5892028c7af2e7d8a05ca2e432f3f6132652b23d1a444dbe05a9d89f04d29065              703 Packages.gz
+ 53200af5f3c79f319a8fdd1f709a6b7158aefa89994a739ccce9cbd15a59b8bff092b6812a3680a89e063724d15f2550c171622b126fac52d20002396b60cadd              212 Release
