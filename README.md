@@ -24,40 +24,27 @@ OpenClip records every piece of text and every screenshot you copy, stores them 
 
 ## 📦 Installation
 
-### From the `.deb` package (recommended)
+### From the `.deb` package (recommended — zero manual setup)
 
 ```bash
 # Download the latest release
-wget https://github.com/example/openclip/releases/latest/download/openclip_1.0.0_all.deb
+wget https://github.com/veyyone/openclip/releases/latest/download/openclip_1.0.0_all.deb
 
-# Install (automatically installs dependencies)
+# Install (automatically installs dependencies, binds Super+V, and starts OpenClip)
 sudo apt install ./openclip_1.0.0_all.deb
 ```
 
-The installer will attempt to register `Super + V` as a system keyboard shortcut.  
-**Log out and back in** for the autostart daemon and shortcut to take effect.
+Once installed, OpenClip **starts running immediately** in the background and also auto-starts on every login. Just press **`Super + V`** anytime!
 
 ### From source
 
 ```bash
-git clone https://github.com/example/openclip.git
+git clone https://github.com/veyyone/openclip.git
 cd openclip
-
-# Install Python dependencies
-pip3 install cryptography keyring pillow
-
-# Install system tools (Wayland)
-sudo apt install wl-clipboard wtype
-
-# Or for X11
-sudo apt install xclip xdotool
-
-# Start the daemon
-python3 src/daemon.py &
-
-# Open the UI
-python3 src/ui.py
+./install.sh
 ```
+
+`install.sh` installs required dependencies, sets up login autostart, registers `Super + V`, and starts the daemon right away.
 
 ---
 
