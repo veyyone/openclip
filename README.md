@@ -10,10 +10,6 @@
 
 OpenClip records every piece of text and every screenshot you copy into **ephemeral RAM-backed session storage** (`tmpfs`, encrypted with Fernet AES for text) — kept while your laptop is awake or asleep, and **automatically wiped when you shut down or restart** — with single-click auto-paste.
 
-<!-- Drop a screenshot or screen recording at assets/demo.gif and uncomment below:
-![OpenClip Demo](assets/demo.gif)
--->
-
 ---
 
 ## ⚡ Quick Workflow
@@ -21,6 +17,12 @@ OpenClip records every piece of text and every screenshot you copy into **epheme
 1. Copy any text or screenshot as usual (`Ctrl + C` / PrintScreen).
 2. Press **`Super + V`** anywhere — the dark clipboard popup appears in under 10 ms.
 3. **Click any item** — OpenClip copies it, closes the popup, refocuses your previous app, and auto-pastes (`Ctrl + V`) right at your cursor.
+
+## 📸 Screenshots
+
+| Clipboard Popup (Text & Image Thumbnails) | Single-Click Auto-Paste in Action |
+|---|---|
+| ![OpenClip Popup](assets/openclip-popup.png) | ![OpenClip Auto-Paste](assets/openclip-autopaste.png) |
 
 ---
 
