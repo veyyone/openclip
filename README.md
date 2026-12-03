@@ -1,8 +1,28 @@
 # 📋 OpenClip
 
+[![CI](https://github.com/veyyone/openclip/actions/workflows/ci.yml/badge.svg)](https://github.com/veyyone/openclip/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/veyyone/openclip?color=89b4fa)](https://github.com/veyyone/openclip/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/veyyone/openclip?color=a6e3a1)](LICENSE)
+[![Platform](https://img.shields.io/badge/Ubuntu-22.04%2B%20(X11%20%26%20Wayland)-E95420?logo=ubuntu&logoColor=white)](#-system-requirements)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#-system-requirements)
+
 **A secure, open-source, Windows-style (`Super + V`) clipboard manager for Ubuntu Linux.**
 
 OpenClip records every piece of text and every screenshot you copy into **ephemeral RAM-backed session storage** (`tmpfs`, encrypted with Fernet AES for text) — kept while your laptop is awake or asleep, and **automatically wiped when you shut down or restart** — with single-click auto-paste.
+
+---
+
+## ⚡ Quick Workflow
+
+1. Copy any text or screenshot as usual (`Ctrl + C` / PrintScreen).
+2. Press **`Super + V`** anywhere — the dark clipboard popup appears in under 10 ms.
+3. **Click any item** — OpenClip copies it, closes the popup, refocuses your previous app, and auto-pastes (`Ctrl + V`) right at your cursor.
+
+## 📸 Screenshots
+
+| Clipboard Popup (Text & Image Thumbnails) | Single-Click Auto-Paste in Action |
+|---|---|
+| ![OpenClip Popup](assets/openclip-popup.png) | ![OpenClip Auto-Paste](assets/openclip-autopaste.png) |
 
 ---
 
