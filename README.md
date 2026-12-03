@@ -51,7 +51,7 @@ sudo apt update && sudo apt install openclip
 1. Download the latest `.deb` from the **[Releases page](https://github.com/veyyone/openclip/releases/latest)** or via terminal:
    ```bash
    cd ~/Downloads
-   wget https://github.com/veyyone/openclip/releases/latest/download/openclip_1.0.1_all.deb
+   wget https://github.com/veyyone/openclip/releases/latest/download/openclip_1.0.0_all.deb
    ```
 2. *(Optional)* Verify the SHA-256 checksum:
    ```bash
@@ -60,7 +60,7 @@ sudo apt update && sudo apt install openclip
    ```
 3. Install it (make sure you run `apt install` inside the folder where the `.deb` was downloaded):
    ```bash
-   sudo apt install ./openclip_1.0.1_all.deb
+   sudo apt install ./openclip_1.0.0_all.deb
    ```
 
 ---
@@ -131,7 +131,7 @@ See [SECURITY.md](SECURITY.md) for the full security model.
 
 ```bash
 ./build_deb.sh
-# → build/openclip_1.0.1_all.deb
+# → build/openclip_1.0.0_all.deb
 ```
 
 Requires `dpkg-deb` (available on any Debian/Ubuntu system).
