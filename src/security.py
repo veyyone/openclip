@@ -27,7 +27,26 @@ except ImportError:
 # ---------------------------------------------------------------------------
 KEYRING_SERVICE = "openclip"
 KEYRING_USERNAME = "fernet-key"
-DATA_DIR = Path.home() / ".local" / "share" / "openclip"
+LEGACY_DATA_DIR = Path.home() / ".local" / "share" / "openclip"
+
+
+def get_runtime_data_dir() -> Path:
+    """
+    Return the ephemeral per-boot runtime directory for clipboard data.
+    Uses $XDG_RUNTIME_DIR/openclip (or /run/user/<uid>/openclip, which is
+    tmpfs on Ubuntu — preserved across sleep/suspend and automatically wiped
+    on shutdown or reboot). Falls back to /tmp/openclip_<uid>.
+    """
+    runtime_root = os.environ.get("XDG_RUNTIME_DIR")
+    if runtime_root:
+        return Path(runtime_root) / "openclip"
+    run_user = Path(f"/run/user/{os.getuid()}")
+    if run_user.is_dir():
+        return run_user / "openclip"
+    return Path(f"/tmp/openclip_{os.getuid()}")
+
+
+DATA_DIR = get_runtime_data_dir()
 HISTORY_FILE = DATA_DIR / "history.enc"
 
 # MIME types that indicate a password-manager secret – skip these entries
@@ -40,18 +59,80 @@ log = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Data directory setup
+# Data directory setup & ephemeral boot lifecycle
 # ---------------------------------------------------------------------------
 
 def ensure_data_dir() -> Path:
     """
-    Create ~/.local/share/openclip/ with strict owner-only permissions
+    Create the runtime openclip directory with strict owner-only permissions
     (chmod 700 for directories, chmod 600 for files).
     Returns the data directory path.
     """
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     os.chmod(DATA_DIR, stat.S_IRWXU)  # 700
     return DATA_DIR
+
+
+def get_boot_id() -> str:
+    """Return the current Linux kernel boot UUID, or 'unknown' if unavailable."""
+    boot_id_path = Path("/proc/sys/kernel/random/boot_id")
+    try:
+        return boot_id_path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return "unknown"
+
+
+def _wipe_clipboard_artifacts(target_dir: Path) -> None:
+    """Remove stored clipboard history, images, and fallback key files in *target_dir*."""
+    for pattern in ("history.enc", "*.png", "*.enc", ".key"):
+        for item in target_dir.glob(pattern):
+            try:
+                item.unlink(missing_ok=True)
+            except OSError as exc:
+                log.warning("Could not remove %s: %s", item, exc)
+
+
+def ensure_runtime_boot_clean(data_dir: Path | None = None, boot_id: str | None = None) -> None:
+    """
+    Ensure clipboard history is wiped after a system shutdown/restart while
+    preserving it while the machine is on or sleeping/waking within the same boot.
+    """
+    target_dir = data_dir if data_dir is not None else DATA_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
+    os.chmod(target_dir, stat.S_IRWXU)
+
+    current_boot = boot_id if boot_id is not None else get_boot_id()
+    boot_file = target_dir / ".boot_id"
+    previous_boot = ""
+    if boot_file.exists():
+        try:
+            previous_boot = boot_file.read_text(encoding="utf-8", errors="ignore").strip()
+        except OSError:
+            previous_boot = ""
+
+    if previous_boot != current_boot:
+        _wipe_clipboard_artifacts(target_dir)
+        boot_file.write_text(current_boot, encoding="utf-8")
+        os.chmod(boot_file, stat.S_IRUSR | stat.S_IWUSR)
+        log.info("New boot detected; initialized clean ephemeral clipboard storage.")
+
+
+def cleanup_legacy_persistent_data(legacy_dir: Path | None = None) -> None:
+    """Remove any persistent clipboard files from older versions in ~/.local/share/openclip."""
+    old_dir = legacy_dir if legacy_dir is not None else LEGACY_DATA_DIR
+    if not old_dir.is_dir():
+        return
+    try:
+        if old_dir.resolve() == DATA_DIR.resolve():
+            return
+    except OSError:
+        pass
+    _wipe_clipboard_artifacts(old_dir)
+    try:
+        (old_dir / "daemon.log").unlink(missing_ok=True)
+        old_dir.rmdir()
+    except OSError:
+        pass
 
 
 def secure_write(path: Path, data: bytes) -> None:

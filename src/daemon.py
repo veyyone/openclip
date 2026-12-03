@@ -30,7 +30,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from security import (
     DATA_DIR,
     SecurityManager,
+    cleanup_legacy_persistent_data,
     ensure_data_dir,
+    ensure_runtime_boot_clean,
     is_password_manager_content,
     load_history,
     save_history,
@@ -124,6 +126,8 @@ def get_clipboard_image() -> bytes | None:
 
 class ClipboardDaemon:
     def __init__(self):
+        ensure_runtime_boot_clean(DATA_DIR)
+        cleanup_legacy_persistent_data()
         _enable_file_logging()
         self.sec = SecurityManager()
         self.history: list[dict] = load_history(self.sec)

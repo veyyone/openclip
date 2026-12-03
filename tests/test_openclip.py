@@ -77,6 +77,39 @@ class OpenClipSecurityTests(unittest.TestCase):
         self.assertTrue(security.is_password_manager_content(["application/x-keepassxc-secret"]))
         self.assertFalse(security.is_password_manager_content(["text/plain", "UTF8_STRING"]))
 
+    def test_runtime_data_dir_prefers_xdg_runtime_tmpfs(self):
+        with mock.patch.dict("os.environ", {"XDG_RUNTIME_DIR": "/run/user/9999"}):
+            self.assertEqual(security.get_runtime_data_dir(), Path("/run/user/9999/openclip"))
+
+    def test_boot_id_clears_history_on_reboot_and_preserves_during_same_boot(self):
+        security.ensure_runtime_boot_clean(self.tmp_dir, boot_id="boot-aaa")
+        sample = [{"type": "text", "preview": "session item", "timestamp": 1.0}]
+        security.save_history(self.sec, sample)
+        img = self.sec.save_image(_make_sample_png(), "shot_boot")
+        self.assertTrue(security.HISTORY_FILE.exists())
+        self.assertTrue(img.exists())
+
+        # Same boot_id (sleep/wake or daemon restart): history is preserved
+        security.ensure_runtime_boot_clean(self.tmp_dir, boot_id="boot-aaa")
+        self.assertEqual(security.load_history(self.sec), sample)
+        self.assertTrue(img.exists())
+
+        # Different boot_id (full shutdown/reboot): history & screenshots are wiped
+        security.ensure_runtime_boot_clean(self.tmp_dir, boot_id="boot-bbb")
+        self.assertFalse(security.HISTORY_FILE.exists())
+        self.assertFalse(img.exists())
+
+    def test_cleanup_legacy_persistent_data(self):
+        legacy = self.tmp_dir / "legacy_home"
+        legacy.mkdir()
+        (legacy / "history.enc").write_bytes(b"old")
+        (legacy / "img_1.png").write_bytes(b"oldpng")
+        (legacy / "img_2.enc").write_bytes(b"oldenc")
+        (legacy / "daemon.log").write_bytes(b"oldlog")
+
+        security.cleanup_legacy_persistent_data(legacy)
+        self.assertFalse(legacy.exists())
+
 
 class OpenClipDaemonTests(unittest.TestCase):
     def setUp(self):
@@ -84,17 +117,20 @@ class OpenClipDaemonTests(unittest.TestCase):
         self.tmp_dir = Path(self._tmp.name)
         self._orig_sec_dir = security.DATA_DIR
         self._orig_sec_hist = security.HISTORY_FILE
+        self._orig_legacy_dir = security.LEGACY_DATA_DIR
         self._orig_daemon_dir = daemon.DATA_DIR
         self._orig_keyring = security.keyring
 
         security.DATA_DIR = self.tmp_dir
         security.HISTORY_FILE = self.tmp_dir / "history.enc"
+        security.LEGACY_DATA_DIR = self.tmp_dir / "legacy_unused"
         daemon.DATA_DIR = self.tmp_dir
         security.keyring = None
 
     def tearDown(self):
         security.DATA_DIR = self._orig_sec_dir
         security.HISTORY_FILE = self._orig_sec_hist
+        security.LEGACY_DATA_DIR = self._orig_legacy_dir
         daemon.DATA_DIR = self._orig_daemon_dir
         security.keyring = self._orig_keyring
         self._tmp.cleanup()

@@ -2,7 +2,7 @@
 
 **A secure, open-source, Windows-style (`Super + V`) clipboard manager for Ubuntu Linux.**
 
-OpenClip records every piece of text and every screenshot you copy (storing text history AES-encrypted on disk and screenshots as owner-only PNGs), and lets you pick any past entry from a fast dark popup — with single-click auto-paste.
+OpenClip records every piece of text and every screenshot you copy into **ephemeral RAM-backed session storage** (`tmpfs`, encrypted with Fernet AES for text) — kept while your laptop is awake or asleep, and **automatically wiped when you shut down or restart** — with single-click auto-paste.
 
 ---
 
@@ -18,7 +18,7 @@ OpenClip records every piece of text and every screenshot you copy (storing text
 | **Password-manager safe** | Skips KeePassXC and KDE Wallet clipboard entries |
 | **Wayland & X11** | Works on both display servers |
 | **100% offline** | Zero telemetry, zero network calls |
-| **APT & `.deb` ready** | Install via `apt` for automatic updates or download the `.deb` directly |
+| **Zero disk clutter** | Stored in ephemeral `tmpfs` (`$XDG_RUNTIME_DIR/openclip`); stays across sleep, clears on shutdown/restart |
 
 ---
 
@@ -51,7 +51,7 @@ sudo apt update && sudo apt install openclip
 1. Download the latest `.deb` from the **[Releases page](https://github.com/veyyone/openclip/releases/latest)** or via terminal:
    ```bash
    cd ~/Downloads
-   wget https://github.com/veyyone/openclip/releases/latest/download/openclip_1.0.0_all.deb
+   wget https://github.com/veyyone/openclip/releases/latest/download/openclip_1.0.1_all.deb
    ```
 2. *(Optional)* Verify the SHA-256 checksum:
    ```bash
@@ -60,7 +60,7 @@ sudo apt update && sudo apt install openclip
    ```
 3. Install it (make sure you run `apt install` inside the folder where the `.deb` was downloaded):
    ```bash
-   sudo apt install ./openclip_1.0.0_all.deb
+   sudo apt install ./openclip_1.0.1_all.deb
    ```
 
 ---
@@ -93,16 +93,17 @@ cd openclip
 ## 🏗️ Architecture
 
 ```
-~/.local/share/openclip/
-├── history.enc          ← Fernet-encrypted JSON clipboard history
-├── img_*.png            ← Clipboard PNG screenshots (chmod 600)
-└── daemon.log           ← Background daemon log
+$XDG_RUNTIME_DIR/openclip/   ← Ephemeral tmpfs (RAM-backed; wiped on shutdown/reboot)
+├── history.enc              ← Fernet-encrypted JSON clipboard history
+├── img_*.png                ← Clipboard PNG screenshots (chmod 600)
+├── .boot_id                 ← Kernel boot ID marker
+└── daemon.log               ← Background daemon log
 
 /usr/lib/openclip/
-├── daemon.py            ← Background clipboard monitor & IPC server
-├── ui.py                ← Tkinter popup UI
-├── x11_helper.py        ← Native X11/Wayland focus & auto-paste helper
-└── security.py          ← Encryption, permissions & key management
+├── daemon.py                ← Background clipboard monitor & IPC server
+├── ui.py                    ← Tkinter popup UI
+├── x11_helper.py            ← Native X11/Wayland focus & auto-paste helper
+└── security.py              ← Encryption, permissions & key management
 ```
 
 ### Display-server detection
@@ -121,7 +122,7 @@ See [SECURITY.md](SECURITY.md) for the full security model.
 **TL;DR:**
 - Text history encrypted with **Fernet** (AES-128-CBC + HMAC-SHA256)
 - Key stored in **GNOME Keyring** (falls back to a `chmod 600` key file)
-- Data directory: `~/.local/share/openclip/` with `700` permissions, files `600`
+- Runtime directory: `$XDG_RUNTIME_DIR/openclip/` (`tmpfs`, `700` permissions, files `600`) — preserved across sleep/wake and **automatically cleared on shutdown or restart**
 - Password-manager content (`x-kde-passwordManagerHint`, `application/x-keepassxc-secret`) is **never recorded**
 
 ---
@@ -130,7 +131,7 @@ See [SECURITY.md](SECURITY.md) for the full security model.
 
 ```bash
 ./build_deb.sh
-# → build/openclip_1.0.0_all.deb
+# → build/openclip_1.0.1_all.deb
 ```
 
 Requires `dpkg-deb` (available on any Debian/Ubuntu system).
