@@ -21,8 +21,8 @@ It does **not** protect against:
 |---|---|
 | Algorithm | Fernet = AES-128-CBC + HMAC-SHA256 |
 | Library | `cryptography` (Python) |
-| Encrypted files | `~/.local/share/openclip/history.enc` |
-| Protected files | `~/.local/share/openclip/img_*.png` (`chmod 600` owner-only) |
+| Encrypted files | `$XDG_RUNTIME_DIR/openclip/history.enc` (`tmpfs`, wiped on shutdown/restart) |
+| Protected files | `$XDG_RUNTIME_DIR/openclip/img_*.png` (`chmod 600` owner-only, wiped on shutdown/restart) |
 | Key length | 256 bits (Fernet URL-safe base64 encoded) |
 
 Fernet guarantees **authenticated encryption**: an attacker who modifies a ciphertext file on disk will get a `cryptography.fernet.InvalidToken` exception, not corrupt plaintext.
@@ -33,7 +33,7 @@ Fernet guarantees **authenticated encryption**: an attacker who modifies a ciphe
 
 1. **Primary**: Key is stored in the **GNOME Keyring** via the `keyring` Python library.  
    Service: `openclip`, username: `fernet-key`.
-2. **Fallback** (headless / no keyring): Key is written to `~/.local/share/openclip/.key` with `chmod 600` (owner read/write only).
+2. **Fallback** (headless / no keyring): Key is written to `$XDG_RUNTIME_DIR/openclip/.key` with `chmod 600` (owner read/write only).
 
 A new key is generated automatically on first run with `Fernet.generate_key()`.
 
@@ -43,7 +43,7 @@ A new key is generated automatically on first run with `Fernet.generate_key()`.
 
 | Path | Mode | Meaning |
 |---|---|---|
-| `~/.local/share/openclip/` | `700` | Only owner can list/enter |
+| `$XDG_RUNTIME_DIR/openclip/` | `700` | Ephemeral `tmpfs` (only owner can access; cleared on reboot/shutdown) |
 | `history.enc` | `600` | Owner read/write only |
 | `*.png` | `600` | Owner read/write only |
 | `.key` (fallback) | `600` | Owner read/write only |
@@ -61,10 +61,13 @@ OpenClip inspects the MIME types advertised by the clipboard **before** reading 
 
 ---
 
-## History limits
+## Ephemeral lifecycle & history limits
 
+- **Session-only storage**: History and screenshots live in `$XDG_RUNTIME_DIR/openclip/` (`tmpfs` RAM-backed storage) and are tracked per kernel boot ID (`.boot_id`).
+- **Sleep / Suspend**: Clipboard history remains intact while the system sleeps and wakes.
+- **Shutdown / Restart**: Everything is automatically wiped so zero clipboard history persists on disk across reboots.
 - Maximum **50 entries** are retained.
-- Older entries are dropped; their saved image files are deleted from disk.
+- Older entries are dropped; their saved image files are deleted immediately.
 - Deduplication prevents the same content being stored twice.
 
 ---

@@ -2,7 +2,7 @@
 
 **A secure, open-source, Windows-style (`Super + V`) clipboard manager for Ubuntu Linux.**
 
-OpenClip records every piece of text and every screenshot you copy (storing text history AES-encrypted on disk and screenshots as owner-only PNGs), and lets you pick any past entry from a fast dark popup — with single-click auto-paste.
+OpenClip records every piece of text and every screenshot you copy into **ephemeral RAM-backed session storage** (`tmpfs`, encrypted with Fernet AES for text) — kept while your laptop is awake or asleep, and **automatically wiped when you shut down or restart** — with single-click auto-paste.
 
 ---
 
@@ -18,7 +18,7 @@ OpenClip records every piece of text and every screenshot you copy (storing text
 | **Password-manager safe** | Skips KeePassXC and KDE Wallet clipboard entries |
 | **Wayland & X11** | Works on both display servers |
 | **100% offline** | Zero telemetry, zero network calls |
-| **APT & `.deb` ready** | Install via `apt` for automatic updates or download the `.deb` directly |
+| **Zero disk clutter** | Stored in ephemeral `tmpfs` (`$XDG_RUNTIME_DIR/openclip`); stays across sleep, clears on shutdown/restart |
 
 ---
 
@@ -93,16 +93,17 @@ cd openclip
 ## 🏗️ Architecture
 
 ```
-~/.local/share/openclip/
-├── history.enc          ← Fernet-encrypted JSON clipboard history
-├── img_*.png            ← Clipboard PNG screenshots (chmod 600)
-└── daemon.log           ← Background daemon log
+$XDG_RUNTIME_DIR/openclip/   ← Ephemeral tmpfs (RAM-backed; wiped on shutdown/reboot)
+├── history.enc              ← Fernet-encrypted JSON clipboard history
+├── img_*.png                ← Clipboard PNG screenshots (chmod 600)
+├── .boot_id                 ← Kernel boot ID marker
+└── daemon.log               ← Background daemon log
 
 /usr/lib/openclip/
-├── daemon.py            ← Background clipboard monitor & IPC server
-├── ui.py                ← Tkinter popup UI
-├── x11_helper.py        ← Native X11/Wayland focus & auto-paste helper
-└── security.py          ← Encryption, permissions & key management
+├── daemon.py                ← Background clipboard monitor & IPC server
+├── ui.py                    ← Tkinter popup UI
+├── x11_helper.py            ← Native X11/Wayland focus & auto-paste helper
+└── security.py              ← Encryption, permissions & key management
 ```
 
 ### Display-server detection
@@ -121,7 +122,7 @@ See [SECURITY.md](SECURITY.md) for the full security model.
 **TL;DR:**
 - Text history encrypted with **Fernet** (AES-128-CBC + HMAC-SHA256)
 - Key stored in **GNOME Keyring** (falls back to a `chmod 600` key file)
-- Data directory: `~/.local/share/openclip/` with `700` permissions, files `600`
+- Runtime directory: `$XDG_RUNTIME_DIR/openclip/` (`tmpfs`, `700` permissions, files `600`) — preserved across sleep/wake and **automatically cleared on shutdown or restart**
 - Password-manager content (`x-kde-passwordManagerHint`, `application/x-keepassxc-secret`) is **never recorded**
 
 ---
