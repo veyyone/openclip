@@ -4,40 +4,40 @@ Hash: SHA512
 Architectures: all
 Codename: stable
 Components: main
-Date: Tue, 01 Dec 2026 18:34:17 +0000
+Date: Thu, 03 Dec 2026 08:00:20 +0000
 Description: OpenClip APT Repository for Ubuntu and Debian
 Label: OpenClip APT Repository
 Origin: OpenClip
 Suite: stable
 MD5Sum:
- 559e660970b75560e6d5393832f915e3             1061 Packages
- e07a06458ef5678f5d4c036f9290795f              703 Packages.gz
- 23dbf7ba645faaef7594919dfaf01e39              212 Release
+ 476fb27b9eb3087d8da5cd8491da1793             1061 Packages
+ b8170925090e9160975a63b4b985c0dd              701 Packages.gz
+ b231204af02951fa725c1ba447abd57a              212 Release
 SHA1:
- 3eaa096f79b43ce35253bbc384bf21f0202a05ab             1061 Packages
- 168e138acab616cf75398389ce3886681c62a9af              703 Packages.gz
- c35fe5b852559120d68a7a2b5c11cc146058cb80              212 Release
+ 40f88eec0dc74f66235213f27aca9418d227e13b             1061 Packages
+ 320a203cfbf03c99240e0ad59eb65094d6d66732              701 Packages.gz
+ dd11c0d6ad4c830e993d6f84d0f292759a04b343              212 Release
 SHA256:
- a975328b2f9058ddbb1c1a23ecece14bb7fb9bc114744dce8634528da2caa52b             1061 Packages
- 3490c280cefc1856e0fe0d683788717c85dff31da2f6ecc8b255ab658948cded              703 Packages.gz
- 4e14b91615fe06f9f4b96696834fd204eb44fed1d15ded224153a9137adaa935              212 Release
+ 6d8d0e19c0fd0fa18c7ed1c43d3879d6372a216c3cfc2613056faf58670968e7             1061 Packages
+ 6f65eba43f2b46532e1681b7694d1f3dc5e90c600f734c1fb2e4672f1a62a893              701 Packages.gz
+ 8e025040a8a5aa7ab41182ae01b5e127cb13f5ea94c04a9fbfe3059f68e45cce              212 Release
 SHA512:
- c098121395002d13ff5d71bbad621b495fd3ee679c6904d7e250f590f570a63aaa2ecce46361f92b4c9ab0f2e6d3a400af3c5b7656fd9d2435143410f56a7151             1061 Packages
- 8a4a8d0c43a8c76e039b9e607f6f8ed592b88b5b0554411a9e5216dbbd72dbfd5892028c7af2e7d8a05ca2e432f3f6132652b23d1a444dbe05a9d89f04d29065              703 Packages.gz
- 53200af5f3c79f319a8fdd1f709a6b7158aefa89994a739ccce9cbd15a59b8bff092b6812a3680a89e063724d15f2550c171622b126fac52d20002396b60cadd              212 Release
+ 402a7f3091136b448a80ca7bcba840d292c43079ce5bab4179a334b0b01c7054918ee0635026132a9175a85d7693081df8040670a3684166f3107a77c65ff4a8             1061 Packages
+ f66c214b05f31701195e198ef1a923e925a7a0c8be7c178b6d8714d82cc558e6e4f3a0cc530ea8e0f22bbd1458669be1f7d778d99d780de362544e4f473115df              701 Packages.gz
+ 1ba90c8d04d79484d5ca5455646678feaa55160df52c5f9b03bd29fed5158a5e21c6241d064933f0c6b2802255ce034cab2a015e58262367f36f069efc5db6e1              212 Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEECAmghK1qXcCtYvKaK7v4GxcSWq0FAmsPEyoACgkQK7v4GxcS
-Wq0wQA/+NQaEJfoGnecMhjoSOgd9cTQw0/zYyzlwRyj8Xffd/Kz0PVlGxFnXr6qN
-336noGK97h08wTjx4JQ69NIPMLJmbYKY/SRNLa3H+1Pb8x0SLlwekz4xoYIdrQP3
-LDb8TznfrLd5B2s7GHLmpZdctHCAPhz/ciinbgVzcCXrHJRhhQRX/paY7xCRVl7h
-MUBBSmsxu/7FSaiw8uismK46UWkJzNwVTlEdjFuItYYn+BXz0CC4zv/1DQsFguWO
-B4x25tsC4WGrji5xa2TLuOUKgzb5h/9h05nFsB6ZjMxnB9wr+Ao7xzQz14SApVPY
-dryIGdVBdKWzjTGhywg/xoBBgVyaUuCh+o65yEnuRHDeWWzH64SAJdI8XZ6oVsE3
-TLcI/+dJp+BsFqUnJG+tD4V5m9v1QoNLSnohN/yRIkGSd4AialfDo+H+CHyliSwr
-eOgOpkGzwXkvESSi5vG7vyDPKZPNuKBrFiSecWdorh6TJSGeIc89MgUaDQsh3hRx
-XFm78fzEdvEIHLz/534M0xqEQNX+74vRAeGzkTglxVR6dQIO7k2RYGDfvig2cVEY
-fTPRTwv3UTGzcAojEEYlSXyrSRnBqRjJS57DEXj4VL1VXl35bALjkwQlQf3fe4lo
-mYSH+LoOc9g+6yzmy62csGGwtUyv/mwrdmQJYjU/gtHPKc+CsVM=
-=Tect
+iQIzBAEBCgAdFiEECAmghK1qXcCtYvKaK7v4GxcSWq0FAmsRIZYACgkQK7v4GxcS
+Wq0CmQ/9GIdSSsUYAesmePG6z5QKzSxsoXGOSH0cUg6ZZoVkBX1lNEBT69YQoruz
+g7y9eiQUNlpRU8Mc+b1Tese01D9q0z2pft2cAIW0OPHrPE7HIO81WODeYIFQorHj
+y9+AMO3Rn+gjuU3Ys7bZHHOaKucM5wL82vogtk70FRuw7bPC4sHLcDwDBPxIpSNh
+JYlVhNeaTWosP27BbhqaltBC/9fifH2+RNKL875AQGKmBvf5PGduFy+CsNiXgNKF
+wPJkROgqwExjRXuOwqfjBpkeZkZf22wdug6dTqSmXuaaiTVGhPG1BU1uPSRHuboq
+PYdIAQrTthaPb4TtG1F1CssHCqmH6zIBQ7wHDm+Zp4JmhGRsJdHMdMZRHL/VdbIX
+fUECiIwjqxpf1ThwTDBlVCbx0TSnLBORARizhA0V3+axiLPj/1JwDpLeDeuzNdhk
+S8RIU4YcpuPni8VJwSccKTuwRIuNqCGt51zEuLErzJSMV9KxT8KU7poyo4XUXuAc
+du/XhJ6sH9ZjQiTGS0Ga/VtdZEgDjuRoncO7Ar3o8+y+ASoLBK3/DKjGKao4oJ0j
+hxnpkshGvqUf4G4M+0pBQtIrBq3DPFnSzf1rasU1ZtqLHt5L1ahYG4wy01//vJf0
+vG10vCo1GnfD3A3BXrEtLuMYdnkMpUUcZ5SqKJQg6N6QXdu7uZk=
+=B6Pi
 -----END PGP SIGNATURE-----

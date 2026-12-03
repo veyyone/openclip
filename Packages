@@ -12,10 +12,10 @@ Depends: python3 (>= 3.10),
  xdotool,
  wtype
 Filename: pool/openclip_1.0.0_all.deb
-Size: 14978
-MD5sum: 4412eb179f56a1e563fc846fa9cc10be
-SHA1: 5374d50cf3dd5ed767f8a692d3ca0acdaf07ec70
-SHA256: d055e5cdfcef724aa916791150b7061caebeb538d7183db87d84f7c0ab4c6f66
+Size: 15822
+MD5sum: 4ad96a8948dde2f820e6c8fec95c34c1
+SHA1: 3d78f196fafbbdec9c233535b236aaa164fc19ed
+SHA256: 95336bf2ac49da2ccbad977f2e6853677dac1fb156f67b2363efb5a2c916f417
 Section: utils
 Priority: optional
 Homepage: https://github.com/veyyone/openclip
